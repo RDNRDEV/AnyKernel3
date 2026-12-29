@@ -316,6 +316,13 @@ jobs:
           clone_with_retry https://github.com/WildKernels/AnyKernel3.git AnyKernel3 -b "$ANYKERNEL_BRANCH"
           rm -rf AnyKernel3/.git
 
+          # SkyNova overlay: device-specific AnyKernel3 script for POCO M6 Pro 5G (sky)
+          if [ -d "$ZZH_PATCHES/sky" ]; then
+            echo "应用 SkyNova 设备定制 AnyKernel3 覆盖文件..."
+            cp -f "$ZZH_PATCHES/sky/anykernel.sh" AnyKernel3/anykernel.sh
+            [ -f "$ZZH_PATCHES/sky/banner" ] && cp -f "$ZZH_PATCHES/sky/banner" AnyKernel3/banner
+          fi
+
           echo "准备补丁资源..."
           clone_with_retry https://github.com/WildKernels/kernel_patches.git kernel_patches
           clone_with_retry https://github.com/ShirkNeko/SukiSU_patch.git SukiSU_patch
