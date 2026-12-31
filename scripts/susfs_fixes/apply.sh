@@ -32,6 +32,40 @@ cp "$SUSFS4KSU/kernel_patches/$SUSFS_PATCH" ./common/
 cp "$SUSFS4KSU"/kernel_patches/fs/* ./common/fs/
 cp "$SUSFS4KSU"/kernel_patches/include/linux/* ./common/include/linux/
 
+# 关闭 CONFIG_KSU_SUSFS_ENABLE_LOG 时，上游 susfs.c 的 #else 分支缺少
+# SUSFS_LOGI_RL / SUSFS_LOGE_RL 空定义，但 susfs.c 仍调用它们，编译报
+# implicit declaration。这里幂等地补齐 no-op 定义（上游修复后自动跳过）。
+SUSFS_C="./common/fs/susfs.c"
+if [ -f "$SUSFS_C" ]; then
+  python3 - "$SUSFS_C" <<'PYEOF'
+import re
+import sys
+
+path = sys.argv[1]
+src = open(path, encoding="utf-8").read()
+# 仅在上游确实使用 _RL 宏时处理
+if "SUSFS_LOGI_RL(" not in src and "SUSFS_LOGE_RL(" not in src:
+    sys.exit(0)
+pattern = re.compile(
+    r"(#else\s*\n#define SUSFS_LOGI\(fmt, \.\.\.\)[ \t]*\n"
+    r"#define SUSFS_LOGE\(fmt, \.\.\.\)[ \t]*\n)(#endif)"
+)
+match = pattern.search(src)
+if not match:
+    sys.exit(0)
+block = match.group(1)
+if "SUSFS_LOGI_RL" in block:
+    sys.exit(0)
+addition = (
+    "#define SUSFS_LOGI_RL(fmt, ...) \n"
+    "#define SUSFS_LOGE_RL(fmt, ...) \n"
+)
+src = src[: match.end(1)] + addition + src[match.end(1) :]
+open(path, "w", encoding="utf-8").write(src)
+print("已修复 susfs.c: 关闭 SUSFS 日志时补齐 SUSFS_LOGI_RL/SUSFS_LOGE_RL 空定义")
+PYEOF
+fi
+
 # FinaSU 上游自 cdf8711a + 5b83330b（2026-10-23）起树内原生集成 SUSFS，官方
 # docs/builtin-integration.md 明确要求**不要**应用 susfs4ksu 的
 # 10_enable_susfs_for_ksu.patch（该补丁面向上游 KernelSU 手动钩子模型，会把
