@@ -21,15 +21,15 @@ on:
           - "最新 (HEAD)"
         default: "正式 (Release)"
       version:
-        description: "自定义内核版本名"
+        description: "自定义内核版本名（默认与原厂 uname -r 完全一致）"
         required: false
         type: string
-        default: "5.10.236-sky"
+        default: "5.10.236-android12-9-00020-gf997514b333d-ab13743839"
       build_time:
-        description: "自定义构建时间 (留空=自动获取当前北京时间)"
+        description: "自定义构建时间（默认与原厂 uname -v 完全一致）"
         required: false
         type: string
-        default: ""
+        default: "Mon Jul 7 16:32:37 UTC 2025"
       use_nomount:
         description: "启用 NoMount 内核内建支持 (可选；标准 GKI 5.10+ 使用现有 LKM 元模块即可，默认关闭以保持内核最小改动)"
         required: false
@@ -39,17 +39,22 @@ on:
         description: "启用 ZRAM 压缩算法"
         required: false
         type: boolean
-        default: false
+        default: true
       use_bbg:
         description: "启用 BBG 基带保护"
         required: false
         type: boolean
-        default: false
+        default: true
       use_net_enhance:
         description: "启用网络增强 (BBRv3 + IPSet + Qdisc + CIFS)"
         required: false
         type: boolean
         default: false
+      cve_patch:
+        description: "应用 CVE-2026-43499 rtmutex 修复"
+        required: false
+        type: boolean
+        default: true
 
 jobs:
   get-sky-manager:
@@ -87,15 +92,15 @@ jobs:
       ksu_variant: "SukiSU-Nova"
       build_channel: ${{ inputs.build_channel }}
       ksu_commit: ${{ needs.get-sky-manager.outputs.ksuCommit }}
-      version: ${{ inputs.version || '5.10.236-sky' }}
-      build_time: ${{ inputs.build_time || '' }}
+      version: ${{ inputs.version || '5.10.236-android12-9-00020-gf997514b333d-ab13743839' }}
+      build_time: ${{ inputs.build_time || 'Mon Jul 7 16:32:37 UTC 2025' }}
       use_zram: ${{ inputs.use_zram }}
       use_bbg: ${{ inputs.use_bbg }}
       use_net_enhance: ${{ inputs.use_net_enhance }}
       use_kpm: false
       use_rekernel: false
       use_nomount: ${{ inputs.use_nomount }}
-      cve_2026_43499_patch: false
+      cve_2026_43499_patch: ${{ inputs.cve_patch }}
       supp_op: false
       enable_susfs: true
       ksu_mode: "关闭"

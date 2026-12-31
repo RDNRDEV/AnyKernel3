@@ -1909,11 +1909,14 @@ jobs:
           CONFIG_KSU_SUSFS_SUS_MOUNT=y
           CONFIG_KSU_SUSFS_SUS_KSTAT=y
           CONFIG_KSU_SUSFS_SPOOF_UNAME=y
-          CONFIG_KSU_SUSFS_ENABLE_LOG=y
+          # CONFIG_KSU_SUSFS_ENABLE_LOG is not set
           CONFIG_KSU_SUSFS_HIDE_KSU_SUSFS_SYMBOLS=y
           CONFIG_KSU_SUSFS_SPOOF_CMDLINE_OR_BOOTCONFIG=y
           CONFIG_KSU_SUSFS_OPEN_REDIRECT=y
           CONFIG_KSU_SUSFS_SUS_MAP=y
+          CONFIG_KSU_NOPRINTK=y
+          # CONFIG_KSU_FEATURE_ADBROOT is not set
+          # CONFIG_IKCONFIG_PROC is not set
           EOF
           if grep -qsE '^[[:space:]]*config[[:space:]]+KSU_SUSFS_PRIORITY_UID_FILTER([[:space:]]|$)' "$KERNEL_ROOT/KernelSU/kernel/Kconfig"; then
             echo "CONFIG_KSU_SUSFS_PRIORITY_UID_FILTER=y" >> "$DEFCONFIG"
@@ -1990,6 +1993,8 @@ jobs:
 
             # 解析为标准 UTC 时间（可拒绝不存在的日期，如 2 月 30 日）
             NORMALIZED_TIME="$(LC_ALL=C TZ=UTC date -u -d "$INPUT_TIME" +'%a %b %e %T UTC %Y' 2>/dev/null || true)"
+            # 与官方内核 uname -v 保持单空格日期（GNU date %e 会补空格成 "Jul  7"）
+            NORMALIZED_TIME="$(printf '%s' "$NORMALIZED_TIME" | tr -s ' ')"
             if [[ -z "$NORMALIZED_TIME" ]]; then
               echo "::error title=构建时间无效::自定义构建时间无法解析为真实 UTC 时间。"
               exit 1
