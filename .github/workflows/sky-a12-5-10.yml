@@ -39,12 +39,12 @@ on:
         description: "启用 ZRAM 压缩算法"
         required: false
         type: boolean
-        default: true
+        default: false
       use_bbg:
         description: "启用 BBG 基带保护"
         required: false
         type: boolean
-        default: true
+        default: false
       use_net_enhance:
         description: "启用网络增强 (BBRv3 + IPSet + Qdisc + CIFS)"
         required: false
@@ -54,7 +54,7 @@ on:
         description: "应用 CVE-2026-43499 rtmutex 修复"
         required: false
         type: boolean
-        default: true
+        default: false
 
 jobs:
   get-sky-manager:
